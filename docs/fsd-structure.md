@@ -26,6 +26,7 @@ src/
 │       ├── ui/
 │       │   ├── ContractEditorPage.vue
 │       │   ├── ContractEditorTabs.vue
+│       │   ├── ContractEditorProvider.vue    # Context provider component
 │       │   └── __tests__/
 │       └── model/                # Widget-specific logic (if needed)
 │
@@ -41,10 +42,15 @@ src/
 │       ├── model/               # XState machine
 │       │   ├── contractEditor.machine.ts
 │       │   └── __tests__/
-│       └── lib/                 # Feature utilities
-│           ├── useContractEditor.ts
-│           ├── useSectionValidation.ts
-│           └── __tests__/
+│       ├── lib/                 # Feature utilities
+│       │   ├── useContractEditor.ts
+│       │   ├── useSectionValidation.ts
+│       │   ├── contractEditorContext.ts      # Context definition
+│       │   ├── useContractEditorContext.ts    # Context injection
+│       │   ├── useContractEditorProvider.ts   # Context provider
+│       │   ├── useContractEditorFormSection.ts # Form section setup
+│       │   └── __tests__/
+│       └── index.ts             # Public API (barrel export)
 │
 ├── entities/                     # Entities layer (business entities)
 │   └── contract/                 # Contract entity
@@ -54,10 +60,11 @@ src/
 │       │   ├── contract.draft.ts
 │       │   ├── contract.normalize.ts
 │       │   └── __tests__/
-│       └── api/                 # API layer
-│           ├── contracts.api.ts
-│           ├── contracts.keys.ts
-│           └── __tests__/
+│       ├── api/                 # API layer
+│       │   ├── contracts.api.ts
+│       │   ├── contracts.keys.ts
+│       │   └── __tests__/
+│       └── index.ts             # Public API (barrel export)
 │
 └── shared/                       # Shared layer (reusable code)
     ├── ui/                      # UI kit
@@ -68,10 +75,18 @@ src/
     │   ├── BaseDateField.vue
     │   ├── FormField.vue
     │   ├── ConfirmDialog.vue
-    │   └── formContext.ts
-    └── lib/                     # Shared utilities
-        ├── useTypedRouteParams.ts
-        └── useFormField.ts
+    │   ├── formContext.ts
+    │   └── index.ts             # Public API (barrel export)
+    ├── lib/                     # Shared utilities
+    │   ├── useTypedRouteParams.ts
+    │   ├── useFormField.ts
+    │   ├── useBaseInput.ts              # Base input composable
+    │   ├── useFormSectionProvider.ts    # Form section provider
+    │   ├── formatters.ts                # Formatting utilities
+    │   └── index.ts                     # Public API (barrel export)
+    └── api/                     # API utilities
+        ├── httpClient.ts        # HTTP client abstraction
+        └── index.ts             # Public API (barrel export, if needed)
 ```
 
 ## Layer Rules

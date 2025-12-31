@@ -3,7 +3,7 @@
     <v-row>
       <v-col cols="12">
         <h3 class="mb-4">Review</h3>
-        <v-alert v-if="!validity.review" class="mb-4" type="warning" variant="tonal">
+        <v-alert v-if="!isValid" class="mb-4" type="warning" variant="tonal">
           Please fix all validation errors before saving.
         </v-alert>
         <v-alert v-else class="mb-4" type="success" variant="tonal">
@@ -45,26 +45,16 @@
 </template>
 
 <script setup lang="ts">
-import type { ContractDraft, ContractSection } from '@/entities/contract/model/contract.types'
 import { computed } from 'vue'
+import { useContractEditorFormSection } from '@/features/contract-edit/lib/useContractEditorFormSection'
 import { formatCurrency, formatDate, getStatusColor } from '@/shared/lib/formatters'
-import { useFormSectionProvider } from '@/shared/lib/useFormSectionProvider'
 import FormField from '@/shared/ui/FormField.vue'
 
-interface Props {
-  draft: ContractDraft
-  errorsByPath: Record<string, string>
-  validity: Record<ContractSection, boolean>
-}
+// Setup form section with context
+const { draft, editor } = useContractEditorFormSection('review')
 
-interface Emits {
-  (e: 'set-field', path: string, value: unknown): void
-  (e: 'touch-field', path: string): void
-  (e: 'validate-section', section: ContractSection): void
-}
-
-const props = defineProps<Props>()
-const emit = defineEmits<Emits>()
+// Validity for review section
+const isValid = computed(() => editor.validity.value.review)
 
 // Status options
 const statusOptions = [
@@ -76,7 +66,7 @@ const statusOptions = [
 
 // Calculate total
 const total = computed(() => {
-  return props.draft.services.lineItems.reduce((sum, item) => sum + item.total, 0)
+  return draft.value.services.lineItems.reduce((sum, item) => sum + item.total, 0)
 })
 
 // Format date with time for review tab
@@ -89,17 +79,4 @@ function formatDateWithTime(dateString: string): string {
     minute: '2-digit',
   })
 }
-
-// Provide form field context for FormField component
-// Review tab uses 'validate-section' instead of 'validate', so we need a custom emit wrapper
-const formSectionEmits = {
-  'set-field': (path: string, value: unknown) => emit('set-field', path, value),
-  'touch-field': (path: string) => emit('touch-field', path),
-  validate: () => emit('validate-section', 'review'),
-}
-
-useFormSectionProvider(
-  computed(() => props.errorsByPath),
-  formSectionEmits
-)
 </script>

@@ -15,7 +15,9 @@ Welcome to the Contract Editor documentation. This directory contains comprehens
 
 ### Patterns & Practices
 - **[Form Patterns](./form-patterns.md)** - Form component patterns, decisions, and best practices
+- **[Context Patterns](./context-patterns.md)** - Context provider patterns and usage guide
 - **[FSD Migration](./fsd-migration-plan.md)** - Migration from modules-based to FSD architecture
+- **[Improvements Summary](./improvements-summary.md)** - Summary of enterprise foundation improvements
 
 ## 🗺️ Quick Navigation
 

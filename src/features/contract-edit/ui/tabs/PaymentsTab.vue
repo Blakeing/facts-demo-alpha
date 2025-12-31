@@ -85,31 +85,14 @@
 </template>
 
 <script setup lang="ts">
-import type { ContractDraft } from '@/entities/contract/model/contract.types'
 import { computed } from 'vue'
-import { useFormSectionProvider } from '@/shared/lib/useFormSectionProvider'
+import { useContractEditorFormSection } from '@/features/contract-edit/lib/useContractEditorFormSection'
 import FormField from '@/shared/ui/FormField.vue'
 
-interface Props {
-  draft: ContractDraft
-  errorsByPath: Record<string, string>
-}
+// Setup form section with context
+const { draft, editor } = useContractEditorFormSection('payments')
 
-const props = defineProps<Props>()
-
-const emit = defineEmits<{
-  'set-field': [path: string, value: unknown]
-  'touch-field': [path: string]
-  validate: []
-}>()
-
-// Provide form context for FormField components
-useFormSectionProvider(
-  computed(() => props.errorsByPath),
-  emit
-)
-
-const schedule = computed(() => props.draft.payments.schedule)
+const schedule = computed(() => draft.value.payments.schedule)
 
 const statusOptions = [
   { title: 'Pending', value: 'pending' },
@@ -140,7 +123,7 @@ const overdueAmount = computed(() => {
 })
 
 function updateField(path: string, value: unknown) {
-  emit('set-field', path, value)
+  editor.setField(path, value)
 }
 
 function updateAmount(index: number, value: string | number) {

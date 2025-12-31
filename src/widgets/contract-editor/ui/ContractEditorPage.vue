@@ -87,21 +87,9 @@
             {{ lastError }}
           </v-alert>
 
-          <ContractEditorTabs
-            v-else-if="draft"
-            :active-tab="activeTab"
-            :dirty="dirty"
-            :draft="draft"
-            :errors-by-path="errorsByPath"
-            :is-saving="isSaving"
-            :validity="validity"
-            @reset="reset"
-            @save="handleSave"
-            @set-field="setField"
-            @set-tab="setTab"
-            @touch-field="touchField"
-            @validate-section="validateSection"
-          />
+          <ContractEditorProvider v-else-if="draft" :editor="contractEditor">
+            <ContractEditorTabs @save="handleSave" />
+          </ContractEditorProvider>
         </v-card>
       </v-col>
     </v-row>
@@ -115,6 +103,7 @@ import { useContractEditor } from '@/features/contract-edit/lib/useContractEdito
 import { getStatusColor } from '@/shared/lib/formatters'
 import { useTypedRouteParams } from '@/shared/lib/useTypedRouteParams'
 import ConfirmDialog from '@/shared/ui/ConfirmDialog.vue'
+import ContractEditorProvider from './ContractEditorProvider.vue'
 import ContractEditorTabs from './ContractEditorTabs.vue'
 
 const router = useRouter()
@@ -122,23 +111,24 @@ const router = useRouter()
 // Use typed route params composable for better type safety
 const { contractId, routeSection } = useTypedRouteParams()
 
+// Get contract editor instance (used both locally and provided to children)
+// Ensure contractId is always a string
+const editorContractId = contractId.value || 'new'
+const contractEditor = useContractEditor(editorContractId)
+
+// Destructure for local use
 const {
   draft,
   activeTab,
   dirty,
   validity,
   errorsByPath,
-  isSaving,
   isLoading,
   lastError,
   isNewContract,
   setTab,
-  setField,
-  touchField,
-  validateSection,
   save,
-  reset,
-} = useContractEditor(contractId.value)
+} = contractEditor
 
 // Sync route section with activeTab
 watch(

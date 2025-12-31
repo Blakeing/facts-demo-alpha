@@ -87,14 +87,28 @@ Reusable code across the application.
 - **Aggregated Errors**: Display validation errors across sections
 
 ### 3. **Form Component Pattern**
-- **Base Components**: Reusable wrapper components for Vuetify inputs
+- **Base Components**: Reusable wrapper components for Vuetify inputs (use `useBaseInput` composable)
 - **FormField**: Higher-level component with provide/inject pattern
 - **Symbol-based Injection**: Type-safe dependency injection
+- **Form Section Provider**: `useFormSectionProvider` composable for section-level form context
+- **Contract Editor Form Section**: `useContractEditorFormSection` combines editor context + form provider
 
-### 4. **Route-based Sections**
+### 4. **Context Provider Pattern**
+- **ContractEditorProvider**: Component wrapper that provides contract editor context
+- **Two-level Provide/Inject**: 
+  - Level 1: Contract editor context (state + actions)
+  - Level 2: Form field context (errors + handlers, section-specific)
+- **Eliminates Prop Drilling**: No props/events needed through component layers
+
+### 5. **Route-based Sections**
 - Each contract section is a distinct route
 - Direct navigation to sections with errors
 - URL reflects current section state
+
+### 6. **Shared Utilities Pattern**
+- **Formatters**: `formatCurrency`, `formatDate`, `getStatusColor` in `shared/lib/formatters`
+- **HTTP Client**: Centralized API client in `shared/api/httpClient` with error handling
+- **Barrel Exports**: Public APIs via `index.ts` files in each FSD layer
 
 ## Import Conventions
 
@@ -105,15 +119,21 @@ Use absolute imports with `@/` prefix:
 import type { Contract } from '@/entities/contract/model/contract.types'
 import { getContract } from '@/entities/contract/api/contracts.api'
 
-// Features
-import { useContractEditor } from '@/features/contract-edit/lib/useContractEditor'
+// Entities (use barrel exports)
+import type { Contract } from '@/entities/contract'
+import { getContract, contractsKeys } from '@/entities/contract'
+
+// Features (use barrel exports)
+import { useContractEditor, useContractEditorFormSection } from '@/features/contract-edit'
 import { contractEditorMachine } from '@/features/contract-edit/model/contractEditor.machine'
 
 // Widgets
 import ContractEditorPage from '@/widgets/contract-editor/ui/ContractEditorPage.vue'
+import ContractEditorProvider from '@/widgets/contract-editor/ui/ContractEditorProvider.vue'
 
-// Shared
-import BaseTextField from '@/shared/ui/BaseTextField.vue'
+// Shared (use barrel exports)
+import { BaseTextField, FormField } from '@/shared/ui'
+import { formatCurrency, formatDate, getStatusColor } from '@/shared/lib'
 import { useTypedRouteParams } from '@/shared/lib/useTypedRouteParams'
 ```
 

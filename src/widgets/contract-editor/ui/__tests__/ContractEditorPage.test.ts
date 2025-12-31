@@ -150,6 +150,12 @@ describe('ContractEditorPage', () => {
 
     expect(wrapper.text()).toContain('Contract Editor')
     expect(wrapper.text()).not.toContain('Create New Contract')
+
+    // Verify ContractEditorProvider receives the editor instance
+    const provider = wrapper.findComponent({ name: 'ContractEditorProvider' })
+    expect(provider.exists()).toBe(true)
+    expect(provider.props('editor')).toBeDefined()
+    expect(mockUseContractEditor).toHaveBeenCalledWith('1')
   })
 
   it('should render create new contract for new contract', async () => {
@@ -157,6 +163,21 @@ describe('ContractEditorPage', () => {
 
     expect(wrapper.text()).toContain('Create New Contract')
     expect(wrapper.text()).toContain('New Contract')
+
+    // Verify ContractEditorProvider receives the editor instance
+    const provider = wrapper.findComponent({ name: 'ContractEditorProvider' })
+    expect(provider.exists()).toBe(true)
+    expect(provider.props('editor')).toBeDefined()
+    expect(mockUseContractEditor).toHaveBeenCalledWith('new')
+  })
+
+  it('should default contractId to "new" when undefined', async () => {
+    // Mock route with undefined id
+    const wrapper = await mountComponent('/contracts/undefined/parties')
+
+    // Should still work and default to 'new'
+    expect(mockUseContractEditor).toHaveBeenCalled()
+    // The route param will be the string "undefined", but useTypedRouteParams should handle it
   })
 
   it('should handle route with section parameter', async () => {

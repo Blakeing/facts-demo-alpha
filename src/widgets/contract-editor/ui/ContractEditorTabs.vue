@@ -2,29 +2,29 @@
   <div>
     <v-tabs v-model="localActiveTab" bg-color="primary" @update:model-value="handleTabChange">
       <v-tab
-        :badge="validity.parties ? undefined : '!'"
-        :badge-color="validity.parties ? undefined : 'error'"
+        :badge="editor.validity.value.parties ? undefined : '!'"
+        :badge-color="editor.validity.value.parties ? undefined : 'error'"
         value="parties"
       >
         Parties
       </v-tab>
       <v-tab
-        :badge="validity.services ? undefined : '!'"
-        :badge-color="validity.services ? undefined : 'error'"
+        :badge="editor.validity.value.services ? undefined : '!'"
+        :badge-color="editor.validity.value.services ? undefined : 'error'"
         value="services"
       >
         Services
       </v-tab>
       <v-tab
-        :badge="validity.payments ? undefined : '!'"
-        :badge-color="validity.payments ? undefined : 'error'"
+        :badge="editor.validity.value.payments ? undefined : '!'"
+        :badge-color="editor.validity.value.payments ? undefined : 'error'"
         value="payments"
       >
         Payments
       </v-tab>
       <v-tab
-        :badge="validity.review ? undefined : '!'"
-        :badge-color="validity.review ? undefined : 'error'"
+        :badge="editor.validity.value.review ? undefined : '!'"
+        :badge-color="editor.validity.value.review ? undefined : 'error'"
         value="review"
       >
         Review
@@ -32,16 +32,20 @@
     </v-tabs>
 
     <!-- Save/Discard Actions at Top -->
-    <v-card class="mt-2 bg-surface" :class="{ 'sticky-top': dirty }" elevation="2">
+    <v-card class="mt-2 bg-surface" :class="{ 'sticky-top': editor.dirty.value }" elevation="2">
       <v-card-actions>
         <v-spacer />
-        <v-btn :disabled="!dirty || isSaving" variant="text" @click="handleReset">
+        <v-btn
+          :disabled="!editor.dirty.value || editor.isSaving.value"
+          variant="text"
+          @click="handleReset"
+        >
           Discard Changes
         </v-btn>
         <v-btn
           color="primary"
-          :disabled="!dirty || isSaving || !isAllValid"
-          :loading="isSaving"
+          :disabled="!editor.dirty.value || editor.isSaving.value || !isAllValid"
+          :loading="editor.isSaving.value"
           @click="handleSave"
         >
           Save Contract
@@ -51,103 +55,54 @@
 
     <v-window v-model="localActiveTab">
       <v-window-item value="parties">
-        <PartiesTab
-          :draft="draft"
-          :errors-by-path="errorsByPath"
-          @set-field="handleSetField"
-          @touch-field="handleTouchField"
-          @validate="handleValidateSection('parties')"
-        />
+        <PartiesTab />
       </v-window-item>
 
       <v-window-item value="services">
-        <ServicesTab
-          :draft="draft"
-          :errors-by-path="errorsByPath"
-          @set-field="handleSetField"
-          @touch-field="handleTouchField"
-          @validate="handleValidateSection('services')"
-        />
+        <ServicesTab />
       </v-window-item>
 
       <v-window-item value="payments">
-        <PaymentsTab
-          :draft="draft"
-          :errors-by-path="errorsByPath"
-          @set-field="handleSetField"
-          @touch-field="handleTouchField"
-          @validate="handleValidateSection('payments')"
-        />
+        <PaymentsTab />
       </v-window-item>
 
       <v-window-item value="review">
-        <ReviewTab
-          :draft="draft"
-          :errors-by-path="errorsByPath"
-          :validity="validity"
-          @set-field="handleSetField"
-          @touch-field="handleTouchField"
-          @validate-section="handleValidateSection('review')"
-        />
+        <ReviewTab />
       </v-window-item>
     </v-window>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { ContractDraft, ContractSection } from '@/entities/contract/model/contract.types'
+import type { ContractSection } from '@/entities/contract/model/contract.types'
 import { computed, ref, watch } from 'vue'
+import { useContractEditorContext } from '@/features/contract-edit/lib/useContractEditorContext'
 import PartiesTab from '@/features/contract-edit/ui/tabs/PartiesTab.vue'
 import PaymentsTab from '@/features/contract-edit/ui/tabs/PaymentsTab.vue'
 import ReviewTab from '@/features/contract-edit/ui/tabs/ReviewTab.vue'
 import ServicesTab from '@/features/contract-edit/ui/tabs/ServicesTab.vue'
 
-interface Props {
-  draft: ContractDraft
-  activeTab: ContractSection
-  dirty: boolean
-  validity: Record<ContractSection, boolean>
-  errorsByPath: Record<string, string>
-  isSaving: boolean
-}
-
-const props = defineProps<Props>()
-
-const isAllValid = computed(() => Object.values(props.validity).every(Boolean))
-
 const emit = defineEmits<{
-  'set-tab': [tab: ContractSection]
-  'set-field': [path: string, value: unknown]
-  'touch-field': [path: string]
-  'validate-section': [section: ContractSection]
   save: []
-  reset: []
 }>()
 
-const localActiveTab = ref(props.activeTab)
+// Inject contract editor context
+const editor = useContractEditorContext()
+
+const isAllValid = computed(() => Object.values(editor.validity.value).every(Boolean))
+
+const localActiveTab = ref(editor.activeTab.value)
 
 watch(
-  () => props.activeTab,
+  () => editor.activeTab.value,
   newTab => {
     localActiveTab.value = newTab
   }
 )
 
 function handleTabChange(tab: ContractSection) {
-  emit('set-tab', tab)
+  editor.setTab(tab)
   // Navigation will be handled by ContractEditorPage via watch on activeTab
-}
-
-function handleSetField(path: string, value: unknown) {
-  emit('set-field', path, value)
-}
-
-function handleTouchField(path: string) {
-  emit('touch-field', path)
-}
-
-function handleValidateSection(section: ContractSection) {
-  emit('validate-section', section)
 }
 
 function handleSave() {
@@ -155,7 +110,7 @@ function handleSave() {
 }
 
 function handleReset() {
-  emit('reset')
+  editor.reset()
 }
 </script>
 

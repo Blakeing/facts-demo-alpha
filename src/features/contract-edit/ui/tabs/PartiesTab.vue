@@ -194,31 +194,14 @@
 </template>
 
 <script setup lang="ts">
-import type { ContractDraft } from '@/entities/contract/model/contract.types'
 import { computed } from 'vue'
-import { useFormSectionProvider } from '@/shared/lib/useFormSectionProvider'
+import { useContractEditorFormSection } from '@/features/contract-edit/lib/useContractEditorFormSection'
 import FormField from '@/shared/ui/FormField.vue'
 
-interface Props {
-  draft: ContractDraft
-  errorsByPath: Record<string, string>
-}
+// Setup form section with context
+const { draft } = useContractEditorFormSection('parties')
 
-const props = defineProps<Props>()
-
-const emit = defineEmits<{
-  'set-field': [path: string, value: unknown]
-  'touch-field': [path: string]
-  validate: []
-}>()
-
-// Provide form context for FormField components
-useFormSectionProvider(
-  computed(() => props.errorsByPath),
-  emit
-)
-
-const buyer = computed(() => props.draft.parties.buyer)
-const decedent = computed(() => props.draft.parties.decedent)
-const nextOfKin = computed(() => props.draft.parties.nextOfKin)
+const buyer = computed(() => draft.value.parties.buyer)
+const decedent = computed(() => draft.value.parties.decedent)
+const nextOfKin = computed(() => draft.value.parties.nextOfKin)
 </script>

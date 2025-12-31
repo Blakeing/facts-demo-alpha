@@ -59,9 +59,9 @@
         ]
       },
       "meta": {
-        "status": "approved",
+        "status": "pending",
         "createdAt": "2024-01-01T00:00:00.000Z",
-        "updatedAt": "2025-12-31T05:46:04.798Z"
+        "updatedAt": "2025-12-31T06:17:08.902Z"
       }
     },
     {
@@ -254,6 +254,77 @@
         "status": "draft",
         "createdAt": "2025-12-31T05:25:02.849Z",
         "updatedAt": "2025-12-31T05:25:02.849Z"
+      }
+    },
+    {
+      "id": "4dc3",
+      "parties": {
+        "buyer": {
+          "name": "May Robbins",
+          "email": "cawavota@mailinator.com",
+          "phone": "+1 (888) 578-5101",
+          "address": {
+            "street": "Eum quam nisi accusa",
+            "city": "Consequatur Volupta",
+            "state": "Et culpa deserunt ma",
+            "zipCode": "91334"
+          }
+        },
+        "decedent": {
+          "name": "Sonya Petty",
+          "email": "cyfopux@mailinator.com",
+          "phone": "+1 (952) 259-4585",
+          "address": {
+            "street": "Quos in voluptatem i",
+            "city": "Enim officia similiq",
+            "state": "Est amet distinctio",
+            "zipCode": "39011"
+          }
+        },
+        "nextOfKin": {
+          "name": "Aidan Whitney",
+          "email": "kyhiwuzu@mailinator.com",
+          "phone": "+1 (299) 855-1285",
+          "address": {
+            "street": "Laborum Rerum obcae",
+            "city": "Hic vitae do nulla m",
+            "state": "Commodi explicabo Q",
+            "zipCode": "15760"
+          }
+        }
+      },
+      "services": {
+        "lineItems": [
+          {
+            "id": "1",
+            "description": "sdfgs",
+            "quantity": 1,
+            "unitPrice": 0,
+            "total": 0
+          },
+          {
+            "id": "1767161855194",
+            "description": "sdfg",
+            "quantity": 1,
+            "unitPrice": 0,
+            "total": 0
+          }
+        ]
+      },
+      "payments": {
+        "schedule": [
+          {
+            "id": "1",
+            "dueDate": "2025-12-31",
+            "amount": 0,
+            "status": "pending"
+          }
+        ]
+      },
+      "meta": {
+        "status": "draft",
+        "createdAt": "2025-12-31T06:17:12.139Z",
+        "updatedAt": "2025-12-31T06:17:46.449Z"
       }
     }
   ]

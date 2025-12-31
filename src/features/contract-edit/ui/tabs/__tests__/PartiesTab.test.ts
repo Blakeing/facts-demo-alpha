@@ -1,9 +1,11 @@
 import type { ContractDraft } from '@/entities/contract/model/contract.types'
 import { config, mount } from '@vue/test-utils'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { computed } from 'vue'
 import { createVuetify } from 'vuetify'
 import * as components from 'vuetify/components'
 import * as directives from 'vuetify/directives'
+import { CONTRACT_EDITOR_KEY, type ContractEditorContext } from '@/features/contract-edit/lib/contractEditorContext'
 import PartiesTab from '../PartiesTab.vue'
 
 // Setup Vuetify for component tests
@@ -14,6 +16,28 @@ beforeAll(() => {
   })
   config.global.plugins = [vuetify]
 })
+
+// Helper to create mock contract editor context
+function createMockContext(draft: ContractDraft, errorsByPath: Record<string, string> = {}): ContractEditorContext {
+  return {
+    draft: computed(() => draft),
+    activeTab: computed(() => 'parties'),
+    dirty: computed(() => false),
+    validity: computed(() => ({ parties: true, services: true, payments: true, review: true })),
+    errorsByPath: computed(() => errorsByPath),
+    isSaving: computed(() => false),
+    isLoading: computed(() => false),
+    isNewContract: computed(() => false),
+    lastError: computed(() => undefined),
+    setTab: vi.fn(),
+    setField: vi.fn(),
+    touchField: vi.fn(),
+    validateSection: vi.fn(),
+    save: vi.fn().mockResolvedValue(undefined),
+    reset: vi.fn(),
+    errorsFor: vi.fn((path: string) => (errorsByPath[path] ? [errorsByPath[path]] : [])),
+  }
+}
 
 describe('PartiesTab', () => {
   const mockDraft: ContractDraft = {
@@ -67,10 +91,12 @@ describe('PartiesTab', () => {
   }
 
   it('should render all three party sections', () => {
+    const mockContext = createMockContext(mockDraft)
     const wrapper = mount(PartiesTab, {
-      props: {
-        draft: mockDraft,
-        errorsByPath: {},
+      global: {
+        provide: {
+          [CONTRACT_EDITOR_KEY]: mockContext,
+        },
       },
     })
 
@@ -80,10 +106,12 @@ describe('PartiesTab', () => {
   })
 
   it('should display buyer information', () => {
+    const mockContext = createMockContext(mockDraft)
     const wrapper = mount(PartiesTab, {
-      props: {
-        draft: mockDraft,
-        errorsByPath: {},
+      global: {
+        provide: {
+          [CONTRACT_EDITOR_KEY]: mockContext,
+        },
       },
     })
 
@@ -92,10 +120,12 @@ describe('PartiesTab', () => {
   })
 
   it('should emit set-field when a field is updated', async () => {
+    const mockContext = createMockContext(mockDraft)
     const wrapper = mount(PartiesTab, {
-      props: {
-        draft: mockDraft,
-        errorsByPath: {},
+      global: {
+        provide: {
+          [CONTRACT_EDITOR_KEY]: mockContext,
+        },
       },
     })
 
@@ -105,17 +135,17 @@ describe('PartiesTab', () => {
 
     await buyerNameInput.setValue('Jane Smith')
 
-    const emitted = wrapper.emitted('set-field')
-    expect(emitted).toBeTruthy()
-    expect(emitted?.[0]).toEqual(['parties.buyer.name', 'Jane Smith'])
+    expect(mockContext.setField).toHaveBeenCalledWith('parties.buyer.name', 'Jane Smith')
   })
 
   it('should display error messages', () => {
+    const mockContext = createMockContext(mockDraft, {
+      'parties.buyer.name': 'Name is required',
+    })
     const wrapper = mount(PartiesTab, {
-      props: {
-        draft: mockDraft,
-        errorsByPath: {
-          'parties.buyer.name': 'Name is required',
+      global: {
+        provide: {
+          [CONTRACT_EDITOR_KEY]: mockContext,
         },
       },
     })
@@ -124,16 +154,18 @@ describe('PartiesTab', () => {
   })
 
   it('should emit validate on blur', async () => {
+    const mockContext = createMockContext(mockDraft)
     const wrapper = mount(PartiesTab, {
-      props: {
-        draft: mockDraft,
-        errorsByPath: {},
+      global: {
+        provide: {
+          [CONTRACT_EDITOR_KEY]: mockContext,
+        },
       },
     })
 
     const buyerNameInput = wrapper.findAll('input[type="text"]')[0]
     await buyerNameInput.trigger('blur')
 
-    expect(wrapper.emitted('validate')).toBeTruthy()
+    expect(mockContext.validateSection).toHaveBeenCalledWith('parties')
   })
 })

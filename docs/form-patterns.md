@@ -1,110 +1,118 @@
-# Form Component Patterns Analysis
+# Form Component Patterns
 
 ## Current Implementation ✅
 
-### What's Good (Industry Standard):
+### Architecture Overview
+
+The form system uses a **two-level provide/inject pattern**:
+
+1. **Contract Editor Context** (Level 1)
+   - Provided by `ContractEditorProvider` component
+   - Contains state (draft, validity, errors) and actions (setField, save, etc.)
+   - Available to all contract editor components
+
+2. **Form Field Context** (Level 2)
+   - Provided by `useContractEditorFormSection` composable in each tab
+   - Section-specific validation handlers
+   - Available to `FormField` components within that section
+
+### Key Patterns
 
 1. **Provide/Inject Pattern** ✅
-   - Common in Vue form libraries (VeeValidate, FormKit)
-   - Reduces prop drilling
-   - Good for form-level context
+   - Uses Symbol-based injection keys (type-safe, no collisions)
+   - Two-level context: editor context + form field context
+   - Eliminates prop drilling completely
 
 2. **Base Component Abstraction** ✅
-   - Reduces boilerplate
-   - Consistent behavior across fields
-   - Standard pattern
+   - Uses `useBaseInput` composable to reduce duplication
+   - All base components (TextField, NumberField, Select, etc.) share common logic
+   - Consistent behavior across all field types
 
-3. **Touched Fields Pattern** ✅
+3. **Form Section Composable** ✅
+   - `useContractEditorFormSection(section)` handles all setup
+   - Injects editor context, creates non-null draft, provides form context
+   - One-line setup in each tab component
+
+4. **Touched Fields Pattern** ✅
    - Industry standard (Formik, React Hook Form, VeeValidate)
    - Better UX than immediate validation
+   - Fields only validate after being touched
 
-4. **Type Safety** ✅
-   - TypeScript interfaces
-   - Proper typing for props/emits
+5. **Type Safety** ✅
+   - Full TypeScript support
+   - Non-null assertions for guaranteed-safe values
+   - Symbol-based injection keys
 
-## Areas for Improvement 🔧
+## Usage Examples
 
-### 1. **Use Symbol for Injection Key** (Better Type Safety)
-```typescript
-// Current: String key (can collide)
-inject('formFieldContext')
-
-// Better: Symbol key (type-safe, no collisions)
-const FORM_FIELD_CONTEXT_KEY = Symbol('formFieldContext')
-inject(FORM_FIELD_CONTEXT_KEY)
-```
-
-### 2. **Simplify Base Components** (Remove Unused Props)
-Base components receive `errorsByPath` and `fieldPath` but FormField already computes `errorMessages`.
-Could pass only `errorMessages` to reduce complexity.
-
-### 3. **Use v-model Instead of Manual Binding**
+### Tab Component Setup
 ```vue
-<!-- Current -->
-<FormField :model-value="buyer.name" @update:model-value="..." />
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useContractEditorFormSection } from '@/features/contract-edit'
+import FormField from '@/shared/ui/FormField.vue'
 
-<!-- Better -->
-<FormField v-model="buyer.name" field-path="parties.buyer.name" />
+// One line sets up everything: context injection, draft, form provider
+const { draft } = useContractEditorFormSection('parties')
+
+const buyer = computed(() => draft.value.parties.buyer)
+</script>
+
+<template>
+  <FormField field-path="parties.buyer.name" label="Name" :model-value="buyer.name" />
+</template>
 ```
 
-### 4. **Composable Alternative** (Better Testability)
-Instead of provide/inject, could use a composable:
-```typescript
-// useFormFieldContext.ts
-export function useFormFieldContext() {
-  const errorsByPath = inject('errorsByPath')
-  const onUpdate = inject('onUpdate')
-  // ... returns all needed functions
-}
+### Provider Setup
+```vue
+<!-- ContractEditorPage.vue -->
+<ContractEditorProvider :contract-id="contractId.value">
+  <ContractEditorTabs @save="handleSave" />
+</ContractEditorProvider>
 ```
 
-### 5. **Remove Redundant Props**
-FormField passes `fieldPath` and `errorsByPath` to Base components, but Base components don't need them since FormField already computes `errorMessages`.
+### Base Component Pattern
+```vue
+<!-- BaseTextField.vue -->
+<script setup lang="ts">
+import { useBaseInput } from '@/shared/lib/useBaseInput'
 
-### 6. **Generic Type Support**
-Could add generics for better type inference:
-```typescript
-interface FormFieldProps<T = string | number> {
-  modelValue: T
-  fieldPath: string
-  type?: FieldType
-}
+const emit = defineEmits<{
+  (e: 'update:modelValue', value: string | number): void
+  (e: 'blur' | 'focus'): void
+}>()
+
+const { handleBlur, handleFocus, handleUpdate } = useBaseInput(emit)
+</script>
 ```
 
-## Recommended Improvements (Priority Order)
+## Benefits
 
-### High Priority:
-1. **Use Symbol for injection key** - Prevents naming collisions
-2. **Simplify Base components** - Remove unused props, pass only `errorMessages`
-3. **Add v-model support** - More idiomatic Vue
-
-### Medium Priority:
-4. **Extract composable** - Better testability and reusability
-5. **Improve type safety** - Add generics where helpful
-
-### Low Priority:
-6. **Add field-level validation** - Validate individual fields on change
-7. **Add async validation support** - For API-based validation
+1. **Zero Prop Drilling** - Context flows automatically through component tree
+2. **Minimal Boilerplate** - One composable call per tab
+3. **Type Safety** - Full TypeScript support with non-null assertions
+4. **Reusable** - FormField works with any form context
+5. **Scalable** - Easy to add new sections or fields
+6. **Testable** - Clear boundaries, easy to mock contexts
 
 ## Comparison with Industry Libraries
 
 ### VeeValidate Approach:
 - Uses provide/inject ✅ (we do this)
-- Uses composables for field logic ✅ (we could add)
-- Supports v-model ✅ (we should add)
-- Uses Symbols for keys ✅ (we should add)
+- Uses composables for field logic ✅ (we do this with `useBaseInput`)
+- Uses Symbols for keys ✅ (we do this)
+- Section-based validation ✅ (we do this)
 
 ### FormKit Approach:
-- Schema-driven forms (we use XState instead)
-- Built-in validation (we use Zod)
+- Schema-driven forms (we use XState + Zod instead)
 - Component abstraction ✅ (we do this)
+- Context-based state ✅ (we do this)
 
 ## Conclusion
 
-Your patterns are **solid and industry-aligned**. Main improvements:
-1. Use Symbol for injection key
-2. Simplify Base components (remove redundant props)
-3. Add v-model support
-4. Consider composable for better testability
-
-These are refinements, not fundamental changes. Your architecture is sound.
+The form patterns are **enterprise-ready** and follow industry best practices:
+- ✅ Symbol-based injection keys
+- ✅ Composable-based abstractions
+- ✅ Two-level context pattern
+- ✅ Zero prop drilling
+- ✅ Full type safety

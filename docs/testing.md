@@ -39,7 +39,9 @@ src/
           contractEditor.machine.test.ts  ✅ 14 tests
       lib/
         __tests__/
-          useContractEditor.test.ts   ✅ 3 tests
+          useContractEditor.test.ts              ✅ 3 tests
+          useContractEditorContext.test.ts       ✅ 2 tests
+          useContractEditorFormSection.test.ts   ✅ 4 tests
       ui/
         tabs/
           __tests__/
@@ -48,7 +50,8 @@ src/
     contract-editor/
       ui/
         __tests__/
-          ContractEditorPage.test.ts  ✅ 4 tests
+          ContractEditorPage.test.ts      ✅ 10 tests
+          ContractEditorProvider.test.ts  ✅ 3 tests
   test/
     setup.ts                          (Vitest setup)
 ```
@@ -57,10 +60,12 @@ src/
 
 ## Current Test Coverage
 
-- ✅ **25 tests passing**
+- ✅ **74 tests passing**
 - ✅ Domain logic (draft utilities, schemas)
 - ✅ Component tests with Vuetify
 - ✅ Validation testing
+- ✅ Context provider pattern testing
+- ✅ Composable testing (injection/provision)
 
 ## Writing Tests
 
@@ -105,6 +110,96 @@ describe('MyComponent', () => {
 })
 ```
 
+### Testing Context-Based Components
+
+When testing components that use Vue's provide/inject pattern, you need to provide the context in a parent component:
+
+```typescript
+import { describe, it, expect } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { provide, computed } from 'vue'
+import { CONTRACT_EDITOR_KEY } from '@/features/contract-edit/lib/contractEditorContext'
+import MyTabComponent from '../MyTabComponent.vue'
+
+describe('MyTabComponent', () => {
+  it('should work with provided context', () => {
+    const mockEditor = {
+      draft: computed(() => ({ /* ... */ })),
+      // ... other editor properties
+    }
+
+    const ParentComponent = {
+      setup() {
+        provide(CONTRACT_EDITOR_KEY, mockEditor)
+        return {}
+      },
+      template: '<child-component />',
+      components: {
+        ChildComponent: MyTabComponent,
+      },
+    }
+
+    const wrapper = mount(ParentComponent)
+    const child = wrapper.findComponent({ name: 'ChildComponent' })
+    expect(child.exists()).toBe(true)
+  })
+})
+```
+
+### Testing Composables with Provide/Inject
+
+For composables that use `inject`, test them within a component that provides the context:
+
+```typescript
+import { describe, it, expect } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { provide, computed } from 'vue'
+import { CONTRACT_EDITOR_KEY } from '@/features/contract-edit/lib/contractEditorContext'
+import { useContractEditorContext } from '../useContractEditorContext'
+
+describe('useContractEditorContext', () => {
+  it('should return context when provided', () => {
+    const mockEditor = { /* ... */ }
+
+    const ParentComponent = {
+      setup() {
+        provide(CONTRACT_EDITOR_KEY, mockEditor)
+        return {}
+      },
+      template: '<child-component />',
+      components: {
+        ChildComponent: {
+          setup() {
+            const context = useContractEditorContext()
+            return { context }
+          },
+          template: '<div>Test</div>',
+        },
+      },
+    }
+
+    const wrapper = mount(ParentComponent)
+    const child = wrapper.findComponent({ name: 'ChildComponent' })
+    expect(child.vm.context).toBe(mockEditor)
+  })
+
+  it('should throw error when context is missing', () => {
+    const TestComponent = {
+      setup() {
+        // Don't provide context
+        const context = useContractEditorContext()
+        return { context }
+      },
+      template: '<div>Test</div>',
+    }
+
+    expect(() => {
+      mount(TestComponent)
+    }).toThrow('useContractEditorContext must be used within a component that provides contractEditorContext')
+  })
+})
+```
+
 ## Configuration
 
 The Vitest config (`vitest.config.ts`) includes:
@@ -121,10 +216,35 @@ The Vitest config (`vitest.config.ts`) includes:
 3. Use `mount()` from `@vue/test-utils` for component tests
 4. Mock external dependencies when needed
 5. Test user interactions with `trigger()` and `setValue()`
+6. **Context-based components** require parent components to provide context in tests
+7. **Composables with inject** should be tested within components that provide the context
+
+## Test Coverage by Category
+
+### ✅ Domain Logic (28 tests)
+- Draft utilities and transformations
+- Schema validation
+- State machine logic
+
+### ✅ API Layer (9 tests)
+- HTTP client abstraction
+- Contract API functions
+- Error handling
+
+### ✅ Components (18 tests)
+- ContractEditorPage
+- ContractEditorProvider
+- Tab components (PartiesTab)
+
+### ✅ Composables (19 tests)
+- useContractEditor
+- useContractEditorContext
+- useContractEditorFormSection
+- Form field composables
 
 ## Next Steps
 
-- Add more component tests for ServicesTab and PaymentsTab
+- Add component tests for ServicesTab and PaymentsTab
 - Add integration tests for the full editor flow
 - Add E2E tests with Playwright/Cypress
 - Increase coverage to 80%+

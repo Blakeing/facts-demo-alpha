@@ -33,6 +33,7 @@ The application will be available at `http://localhost:3000` and the mock API at
 
 ### Patterns & Practices
 - [Form Patterns](./docs/form-patterns.md) - Form component patterns and decisions
+- [Context Patterns](./docs/context-patterns.md) - Context provider patterns and usage
 - [FSD Migration](./docs/fsd-migration-plan.md) - Migration from modules to FSD
 
 ## 🏗️ Architecture
@@ -113,25 +114,31 @@ See [Testing Guide](./docs/testing.md) for more information.
 - ✅ **State Management** - XState for workflow, Vue Query for server state
 - ✅ **Type Safety** - Full TypeScript support
 - ✅ **Form Components** - Reusable base components with provide/inject pattern
+- ✅ **Context-based Architecture** - Zero prop drilling with two-level provide/inject
+- ✅ **DRY Patterns** - Shared utilities, composables, and barrel exports
+- ✅ **Enterprise-ready** - Scalable patterns for large applications
 
 ## 🎯 Development Guidelines
 
 ### Import Conventions
 
-Use absolute imports with `@/` prefix:
+Use absolute imports with `@/` prefix. Prefer barrel exports when available:
 
 ```typescript
-// Entities
-import type { Contract } from '@/entities/contract/model/contract.types'
+// Entities (use barrel exports)
+import type { Contract, ContractDraft } from '@/entities/contract'
+import { getContract, contractsKeys } from '@/entities/contract'
 
-// Features
-import { useContractEditor } from '@/features/contract-edit/lib/useContractEditor'
+// Features (use barrel exports)
+import { useContractEditor, useContractEditorFormSection } from '@/features/contract-edit'
 
 // Widgets
 import ContractEditorPage from '@/widgets/contract-editor/ui/ContractEditorPage.vue'
+import ContractEditorProvider from '@/widgets/contract-editor/ui/ContractEditorProvider.vue'
 
-// Shared
-import BaseTextField from '@/shared/ui/BaseTextField.vue'
+// Shared (use barrel exports)
+import { BaseTextField, FormField } from '@/shared/ui'
+import { formatCurrency, formatDate, getStatusColor } from '@/shared/lib'
 ```
 
 ### Naming Conventions
