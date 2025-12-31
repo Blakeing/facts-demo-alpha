@@ -95,12 +95,12 @@
 </template>
 
 <script setup lang="ts">
-  import type { ContractDraft, ContractSection } from '@/entities/contract/model/contract.types'
-  import { computed, ref, watch } from 'vue'
-  import PartiesTab from '@/features/contract-edit/ui/tabs/PartiesTab.vue'
-  import PaymentsTab from '@/features/contract-edit/ui/tabs/PaymentsTab.vue'
-  import ReviewTab from '@/features/contract-edit/ui/tabs/ReviewTab.vue'
-  import ServicesTab from '@/features/contract-edit/ui/tabs/ServicesTab.vue'
+import type { ContractDraft, ContractSection } from '@/entities/contract/model/contract.types'
+import { computed, ref, watch } from 'vue'
+import PartiesTab from '@/features/contract-edit/ui/tabs/PartiesTab.vue'
+import PaymentsTab from '@/features/contract-edit/ui/tabs/PaymentsTab.vue'
+import ReviewTab from '@/features/contract-edit/ui/tabs/ReviewTab.vue'
+import ServicesTab from '@/features/contract-edit/ui/tabs/ServicesTab.vue'
 
 interface Props {
   draft: ContractDraft

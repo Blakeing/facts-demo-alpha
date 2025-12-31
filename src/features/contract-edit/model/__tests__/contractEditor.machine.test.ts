@@ -7,7 +7,6 @@
 import type { Contract } from '@/entities/contract/model/contract.types'
 import { describe, expect, it } from 'vitest'
 import { createActor } from 'xstate'
-import { createNewContractDraft } from '@/entities/contract/model/contract.draft'
 import { contractEditorMachine } from '../contractEditor.machine'
 
 describe('contractEditor.machine', () => {

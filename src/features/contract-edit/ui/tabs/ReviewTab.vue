@@ -35,8 +35,8 @@
             <p><strong>Decedent:</strong> {{ draft.parties.decedent.name }}</p>
             <p><strong>Next of Kin:</strong> {{ draft.parties.nextOfKin.name }}</p>
             <p><strong>Total:</strong> {{ formatCurrency(total) }}</p>
-            <p><strong>Created:</strong> {{ formatDate(draft.meta.createdAt) }}</p>
-            <p><strong>Updated:</strong> {{ formatDate(draft.meta.updatedAt) }}</p>
+            <p><strong>Created:</strong> {{ formatDateWithTime(draft.meta.createdAt) }}</p>
+            <p><strong>Updated:</strong> {{ formatDateWithTime(draft.meta.updatedAt) }}</p>
           </v-card-text>
         </v-card>
       </v-col>
@@ -45,9 +45,10 @@
 </template>
 
 <script setup lang="ts">
-import type { ContractDraft, ContractSection, ContractStatus } from '@/entities/contract/model/contract.types'
-import { computed, provide } from 'vue'
-import { FORM_FIELD_KEY, type FormFieldContext } from '@/shared/ui/formContext'
+import type { ContractDraft, ContractSection } from '@/entities/contract/model/contract.types'
+import { computed } from 'vue'
+import { formatCurrency, formatDate, getStatusColor } from '@/shared/lib/formatters'
+import { useFormSectionProvider } from '@/shared/lib/useFormSectionProvider'
 import FormField from '@/shared/ui/FormField.vue'
 
 interface Props {
@@ -78,19 +79,9 @@ const total = computed(() => {
   return props.draft.services.lineItems.reduce((sum, item) => sum + item.total, 0)
 })
 
-// Format currency
-function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(amount)
-}
-
-// Format date
-function formatDate(dateString: string): string {
-  if (!dateString) return 'N/A'
-  const date = new Date(dateString)
-  return date.toLocaleDateString('en-US', {
+// Format date with time for review tab
+function formatDateWithTime(dateString: string): string {
+  return formatDate(dateString, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -99,40 +90,16 @@ function formatDate(dateString: string): string {
   })
 }
 
-// Get status color
-function getStatusColor(status: ContractStatus): string {
-  switch (status) {
-    case 'draft': {
-      return 'grey'
-    }
-    case 'pending': {
-      return 'warning'
-    }
-    case 'approved': {
-      return 'success'
-    }
-    case 'cancelled': {
-      return 'error'
-    }
-    default: {
-      return 'grey'
-    }
-  }
-}
-
 // Provide form field context for FormField component
-const formFieldContext: FormFieldContext = {
-  errorsByPath: computed(() => props.errorsByPath),
-  onUpdate: (path: string, value: unknown) => {
-    emit('set-field', path, value)
-  },
-  onTouch: (path: string) => {
-    emit('touch-field', path)
-  },
-  onValidate: () => {
-    emit('validate-section', 'review')
-  },
+// Review tab uses 'validate-section' instead of 'validate', so we need a custom emit wrapper
+const formSectionEmits = {
+  'set-field': (path: string, value: unknown) => emit('set-field', path, value),
+  'touch-field': (path: string) => emit('touch-field', path),
+  validate: () => emit('validate-section', 'review'),
 }
 
-provide(FORM_FIELD_KEY, formFieldContext)
+useFormSectionProvider(
+  computed(() => props.errorsByPath),
+  formSectionEmits
+)
 </script>

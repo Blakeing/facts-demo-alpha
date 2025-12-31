@@ -4,7 +4,11 @@
  * XState machine for contract editor workflow
  */
 
-import type { Contract, ContractDraft, ContractSection } from '@/entities/contract/model/contract.types'
+import type {
+  Contract,
+  ContractDraft,
+  ContractSection,
+} from '@/entities/contract/model/contract.types'
 import rfdc from 'rfdc'
 import { assign, setup } from 'xstate'
 import {

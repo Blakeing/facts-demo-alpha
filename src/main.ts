@@ -7,11 +7,11 @@
 // Composables
 import { createApp } from 'vue'
 
-// Plugins
-import { registerPlugins } from '@/app/providers'
-
 // Components
 import App from '@/app/App.vue'
+
+// Plugins
+import { registerPlugins } from '@/app/providers'
 
 // Styles
 import 'unfonts.css'

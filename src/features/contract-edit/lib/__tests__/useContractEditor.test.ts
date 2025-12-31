@@ -1,6 +1,4 @@
-import { VueQueryPlugin } from '@tanstack/vue-query'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createApp } from 'vue'
 
 // Note: useContractEditor is complex to test due to Vue Query and XState dependencies
 // These tests focus on the key behaviors we can verify

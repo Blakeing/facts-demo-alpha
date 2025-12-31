@@ -11,6 +11,8 @@
 </template>
 
 <script setup lang="ts">
+import { useBaseInput } from '@/shared/lib/useBaseInput'
+
 interface Props {
   modelValue: number
   errorMessages: string[]
@@ -24,14 +26,9 @@ interface Emits {
 defineProps<Props>()
 const emit = defineEmits<Emits>()
 
-function handleBlur() {
-  emit('blur')
-}
+const { handleBlur, handleFocus } = useBaseInput(emit)
 
-function handleFocus() {
-  emit('focus')
-}
-
+// Override handleUpdate for number-specific transformation
 function handleUpdate(value: string | number) {
   const numValue = typeof value === 'string' ? Number.parseFloat(value) || 0 : value
   emit('update:modelValue', numValue)

@@ -109,10 +109,10 @@
 </template>
 
 <script setup lang="ts">
-import type { ContractStatus } from '@/entities/contract/model/contract.types'
 import { computed, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import { useContractEditor } from '@/features/contract-edit/lib/useContractEditor'
+import { getStatusColor } from '@/shared/lib/formatters'
 import { useTypedRouteParams } from '@/shared/lib/useTypedRouteParams'
 import ConfirmDialog from '@/shared/ui/ConfirmDialog.vue'
 import ContractEditorTabs from './ContractEditorTabs.vue'
@@ -263,27 +263,6 @@ function handleCancelLeave() {
     pendingRouteGuard.value = null
   }
   pendingNavigation.value = null
-}
-
-// Get status color
-function getStatusColor(status: ContractStatus): string {
-  switch (status) {
-    case 'draft': {
-      return 'grey'
-    }
-    case 'pending': {
-      return 'warning'
-    }
-    case 'approved': {
-      return 'success'
-    }
-    case 'cancelled': {
-      return 'error'
-    }
-    default: {
-      return 'grey'
-    }
-  }
 }
 
 // Navigate to home page

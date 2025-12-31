@@ -93,8 +93,8 @@
 
 <script setup lang="ts">
 import type { ContractDraft } from '@/entities/contract/model/contract.types'
-import { computed, provide } from 'vue'
-import { FORM_FIELD_KEY } from '@/shared/ui/formContext'
+import { computed } from 'vue'
+import { useFormSectionProvider } from '@/shared/lib/useFormSectionProvider'
 import FormField from '@/shared/ui/FormField.vue'
 
 interface Props {
@@ -111,18 +111,10 @@ const emit = defineEmits<{
 }>()
 
 // Provide form context for FormField components
-provide(FORM_FIELD_KEY, {
-  errorsByPath: computed(() => props.errorsByPath),
-  onUpdate: (path: string, value: unknown) => {
-    emit('set-field', path, value)
-  },
-  onTouch: (path: string) => {
-    emit('touch-field', path)
-  },
-  onValidate: () => {
-    emit('validate')
-  },
-})
+useFormSectionProvider(
+  computed(() => props.errorsByPath),
+  emit
+)
 
 const lineItems = computed(() => props.draft.services.lineItems)
 

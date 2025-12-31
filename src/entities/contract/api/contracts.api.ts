@@ -5,46 +5,32 @@
  */
 
 import type { Contract } from '../model/contract.types'
+import { httpClient } from '@/shared/api/httpClient'
 import { normalizeContract } from '../model/contract.normalize'
-
-// JSON Server base URL
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001'
 
 /**
  * Fetch all contracts
  */
 export async function getContracts(): Promise<Contract[]> {
-  const response = await fetch(`${API_BASE_URL}/contracts`)
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch contracts: ${response.statusText}`)
-  }
-
-  const contracts = await response.json()
+  const contracts = await httpClient.get<Array<Partial<Contract> & { id: string }>>('contracts')
 
   // Return normalized contracts
-  return contracts.map((contract: Partial<Contract> & { id: string }) =>
-    normalizeContract(contract)
-  )
+  return contracts.map(contract => normalizeContract(contract))
 }
 
 /**
  * Fetch a contract by ID
  */
 export async function getContract(id: string): Promise<Contract> {
-  const response = await fetch(`${API_BASE_URL}/contracts/${id}`)
-
-  if (!response.ok) {
-    if (response.status === 404) {
+  try {
+    const contract = await httpClient.get<Partial<Contract> & { id: string }>(`contracts/${id}`)
+    return normalizeContract(contract)
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('not found')) {
       throw new Error(`Contract ${id} not found`)
     }
-    throw new Error(`Failed to fetch contract: ${response.statusText}`)
+    throw error
   }
-
-  const contract = await response.json()
-
-  // Return normalized contract
-  return normalizeContract(contract)
 }
 
 /**
@@ -54,7 +40,7 @@ export async function createContract(contract: Partial<Contract>): Promise<Contr
   const now = new Date().toISOString()
   // Don't include id in the payload - let json-server generate it
   // Remove id if it exists (e.g., "new" or temp IDs)
-  const { id, ...contractWithoutId } = contract
+  const { id: _id, ...contractWithoutId } = contract
 
   const newContract = {
     ...contractWithoutId,
@@ -66,22 +52,11 @@ export async function createContract(contract: Partial<Contract>): Promise<Contr
     },
   }
 
-  const response = await fetch(`${API_BASE_URL}/contracts`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(newContract),
-  })
-
-  if (!response.ok) {
-    throw new Error(`Failed to create contract: ${response.statusText}`)
-  }
-
-  const createdContract = await response.json()
-  const normalized = normalizeContract(createdContract)
-
-  return normalized
+  const createdContract = await httpClient.post<Partial<Contract> & { id: string }>(
+    'contracts',
+    newContract
+  )
+  return normalizeContract(createdContract)
 }
 
 /**
@@ -91,7 +66,7 @@ export async function saveContract(id: string, contract: Partial<Contract>): Pro
   // Check if this is a new contract
   if (id === 'new' || !id) {
     // Remove id from contract if it exists (e.g., "new")
-    const { id: contractId, ...contractWithoutId } = contract
+    const { id: _contractId, ...contractWithoutId } = contract
     return createContract(contractWithoutId)
   }
 
@@ -109,20 +84,9 @@ export async function saveContract(id: string, contract: Partial<Contract>): Pro
     },
   } as Contract
 
-  const response = await fetch(`${API_BASE_URL}/contracts/${id}`, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(updated),
-  })
-
-  if (!response.ok) {
-    throw new Error(`Failed to save contract: ${response.statusText}`)
-  }
-
-  const savedContract = await response.json()
-  const normalized = normalizeContract(savedContract)
-
-  return normalized
+  const savedContract = await httpClient.put<Partial<Contract> & { id: string }>(
+    `contracts/${id}`,
+    updated
+  )
+  return normalizeContract(savedContract)
 }

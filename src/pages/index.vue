@@ -75,10 +75,11 @@
 </template>
 
 <script lang="ts" setup>
-  import type { Contract } from '@/entities/contract/model/contract.types'
-  import { useQuery } from '@tanstack/vue-query'
-  import { getContracts } from '@/entities/contract/api/contracts.api'
-  import { contractsKeys } from '@/entities/contract/api/contracts.keys'
+import type { Contract } from '@/entities/contract/model/contract.types'
+import { useQuery } from '@tanstack/vue-query'
+import { getContracts } from '@/entities/contract/api/contracts.api'
+import { contractsKeys } from '@/entities/contract/api/contracts.keys'
+import { formatCurrency, formatDate, getStatusColor } from '@/shared/lib/formatters'
 
 const headers = [
   { title: 'ID', key: 'id', sortable: true },
@@ -98,43 +99,6 @@ const { data: contracts = [], isPending: isLoading } = useQuery({
 
 function getTotal(contract: Contract): number {
   return contract.services.lineItems.reduce((sum, line) => sum + line.total, 0)
-}
-
-function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(amount)
-}
-
-function formatDate(dateString: string): string {
-  if (!dateString) return 'N/A'
-  const date = new Date(dateString)
-  return date.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  })
-}
-
-function getStatusColor(status: string): string {
-  switch (status) {
-    case 'draft': {
-      return 'grey'
-    }
-    case 'pending': {
-      return 'warning'
-    }
-    case 'approved': {
-      return 'success'
-    }
-    case 'cancelled': {
-      return 'error'
-    }
-    default: {
-      return 'grey'
-    }
-  }
 }
 </script>
 

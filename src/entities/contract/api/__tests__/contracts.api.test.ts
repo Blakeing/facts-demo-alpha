@@ -6,7 +6,6 @@
 
 import type { Contract } from '../../model/contract.types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { normalizeContract } from '../../model/contract.normalize'
 import { createContract, getContract, saveContract } from '../contracts.api'
 
 // Mock fetch globally
@@ -90,7 +89,6 @@ describe('contracts.api', () => {
 
   describe('getContract', () => {
     it('should fetch and normalize a contract', async () => {
-      const normalized = normalizeContract(mockContract)
       mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => mockContract,
@@ -98,7 +96,15 @@ describe('contracts.api', () => {
 
       const result = await getContract('1')
 
-      expect(mockFetch).toHaveBeenCalledWith('http://localhost:3001/contracts/1')
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining('http://localhost:3001/contracts/1'),
+        expect.objectContaining({
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        })
+      )
       expect(result.id).toBe('1')
       expect(result.parties.buyer.name).toBe('John Doe')
     })
@@ -120,7 +126,7 @@ describe('contracts.api', () => {
         statusText: 'Internal Server Error',
       })
 
-      await expect(getContract('1')).rejects.toThrow('Failed to fetch contract')
+      await expect(getContract('1')).rejects.toThrow('Server error')
     })
   })
 
@@ -154,13 +160,16 @@ describe('contracts.api', () => {
 
       const result = await createContract(newContractData)
 
-      expect(mockFetch).toHaveBeenCalledWith('http://localhost:3001/contracts', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: expect.stringContaining('Jane Doe'),
-      })
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining('http://localhost:3001/contracts'),
+        expect.objectContaining({
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: expect.stringContaining('Jane Doe'),
+        })
+      )
       expect(result.id).toBe('2')
       expect(result.parties.buyer.name).toBe('Jane Doe')
     })
@@ -189,7 +198,7 @@ describe('contracts.api', () => {
         statusText: 'Internal Server Error',
       })
 
-      await expect(createContract({})).rejects.toThrow('Failed to create contract')
+      await expect(createContract({})).rejects.toThrow('Server error')
     })
   })
 
@@ -237,13 +246,16 @@ describe('contracts.api', () => {
       })
 
       expect(mockFetch).toHaveBeenCalledTimes(2)
-      expect(mockFetch).toHaveBeenLastCalledWith('http://localhost:3001/contracts/1', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: expect.any(String),
-      })
+      expect(mockFetch).toHaveBeenLastCalledWith(
+        expect.stringContaining('http://localhost:3001/contracts/1'),
+        expect.objectContaining({
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: expect.any(String),
+        })
+      )
       expect(result.parties.buyer.name).toBe('Updated Name')
     })
 

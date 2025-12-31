@@ -10,6 +10,8 @@
 </template>
 
 <script setup lang="ts">
+import { useBaseInput } from '@/shared/lib/useBaseInput'
+
 interface Props {
   modelValue: string | number | null
   errorMessages: string[]
@@ -23,15 +25,5 @@ interface Emits {
 defineProps<Props>()
 const emit = defineEmits<Emits>()
 
-function handleBlur() {
-  emit('blur')
-}
-
-function handleFocus() {
-  emit('focus')
-}
-
-function handleUpdate(value: string | number | null) {
-  emit('update:modelValue', value)
-}
+const { handleBlur, handleFocus, handleUpdate } = useBaseInput(emit)
 </script>
