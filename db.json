@@ -1,0 +1,260 @@
+{
+  "contracts": [
+    {
+      "id": "1",
+      "parties": {
+        "buyer": {
+          "name": "Blake Ingenthron",
+          "email": "kihoc@mailinator.com",
+          "phone": "+1 (771) 902-4736",
+          "address": {
+            "street": "Dolores amet dolore",
+            "city": "Sit accusamus tempo",
+            "state": "Ratione non aliqua ",
+            "zipCode": "43436"
+          }
+        },
+        "decedent": {
+          "name": "Lester Frederick",
+          "email": "zinarim@mailinator.com",
+          "phone": "+1 (528) 334-9654",
+          "address": {
+            "street": "Sit aut accusamus di",
+            "city": "Amet non quos tenet",
+            "state": "Fugiat quisquam dol",
+            "zipCode": "44491"
+          }
+        },
+        "nextOfKin": {
+          "name": "Jeremy Morrow",
+          "email": "kefemavoxa@mailinator.com",
+          "phone": "+1 (663) 742-2179",
+          "address": {
+            "street": "Ullamco tempore lab",
+            "city": "Voluptatum voluptate",
+            "state": "Ut minus delectus m",
+            "zipCode": "63397"
+          }
+        }
+      },
+      "services": {
+        "lineItems": [
+          {
+            "id": "1",
+            "description": "Funeral Services",
+            "quantity": 1,
+            "unitPrice": 5000,
+            "total": 5000
+          }
+        ]
+      },
+      "payments": {
+        "schedule": [
+          {
+            "id": "1",
+            "dueDate": "2025-12-31",
+            "amount": 5000,
+            "status": "pending"
+          }
+        ]
+      },
+      "meta": {
+        "status": "pending",
+        "createdAt": "2024-01-01T00:00:00.000Z",
+        "updatedAt": "2025-12-31T05:25:00.764Z"
+      }
+    },
+    {
+      "id": "f884",
+      "parties": {
+        "buyer": {
+          "name": "Kelsie Robbins",
+          "email": "tuhis@mailinator.com",
+          "phone": "+1 (918) 735-5117",
+          "address": {
+            "street": "Labore culpa vero do",
+            "city": "Aut et cum ipsum eu",
+            "state": "Reprehenderit id al",
+            "zipCode": "79487"
+          }
+        },
+        "decedent": {
+          "name": "Kiona Alexander",
+          "email": "xipulisy@mailinator.com",
+          "phone": "+1 (111) 619-9608",
+          "address": {
+            "street": "Ipsa ipsa temporib",
+            "city": "Autem elit quo volu",
+            "state": "Temporibus quo fugit",
+            "zipCode": "59945"
+          }
+        },
+        "nextOfKin": {
+          "name": "Gay Moore",
+          "email": "tazysijem@mailinator.com",
+          "phone": "+1 (817) 258-3718",
+          "address": {
+            "street": "Aut cupiditate inven",
+            "city": "Magni esse odit qui",
+            "state": "Quod vitae in dolore",
+            "zipCode": "83383"
+          }
+        }
+      },
+      "services": {
+        "lineItems": [
+          {
+            "id": "1",
+            "description": "sdfg",
+            "quantity": 1,
+            "unitPrice": 0,
+            "total": 0
+          }
+        ]
+      },
+      "payments": {
+        "schedule": [
+          {
+            "id": "1",
+            "dueDate": "2025-12-31",
+            "amount": 0,
+            "status": "pending"
+          }
+        ]
+      },
+      "meta": {
+        "status": "draft",
+        "createdAt": "2025-12-31T04:46:14.487Z",
+        "updatedAt": "2025-12-31T04:46:14.487Z"
+      }
+    },
+    {
+      "id": "e14b",
+      "parties": {
+        "buyer": {
+          "name": "Lila Reynolds",
+          "email": "qyde@mailinator.com",
+          "phone": "+1 (797) 658-2322",
+          "address": {
+            "street": "Ducimus optio volu",
+            "city": "Culpa laboriosam r",
+            "state": "Cumque reiciendis am",
+            "zipCode": "39215"
+          }
+        },
+        "decedent": {
+          "name": "Haley Noble",
+          "email": "kuna@mailinator.com",
+          "phone": "+1 (662) 599-3276",
+          "address": {
+            "street": "Qui eum anim proiden",
+            "city": "Pariatur Magna qui ",
+            "state": "Quisquam maxime opti",
+            "zipCode": "98954"
+          }
+        },
+        "nextOfKin": {
+          "name": "Mollie Rocha",
+          "email": "qydys@mailinator.com",
+          "phone": "+1 (623) 669-4148",
+          "address": {
+            "street": "Eveniet et excepteu",
+            "city": "Rerum nihil aperiam ",
+            "state": "Laboriosam dolor an",
+            "zipCode": "52334"
+          }
+        }
+      },
+      "services": {
+        "lineItems": [
+          {
+            "id": "1",
+            "description": "asdf",
+            "quantity": 1,
+            "unitPrice": 0,
+            "total": 0
+          }
+        ]
+      },
+      "payments": {
+        "schedule": [
+          {
+            "id": "1",
+            "dueDate": "2025-12-31",
+            "amount": 0,
+            "status": "pending"
+          }
+        ]
+      },
+      "meta": {
+        "status": "draft",
+        "createdAt": "2025-12-31T05:00:44.061Z",
+        "updatedAt": "2025-12-31T05:00:44.061Z"
+      }
+    },
+    {
+      "id": "aa67",
+      "parties": {
+        "buyer": {
+          "name": "Whoopi Blair",
+          "email": "xohafugum@mailinator.com",
+          "phone": "+1 (223) 468-7884",
+          "address": {
+            "street": "Pariatur Aliquid es",
+            "city": "Labore officiis nece",
+            "state": "Ut velit ut necessi",
+            "zipCode": "10378"
+          }
+        },
+        "decedent": {
+          "name": "Skyler Hodges",
+          "email": "kiseciwi@mailinator.com",
+          "phone": "+1 (227) 877-9392",
+          "address": {
+            "street": "Sint sed eaque sit ",
+            "city": "Eveniet sint ea ac",
+            "state": "Eveniet vel velit l",
+            "zipCode": "41682"
+          }
+        },
+        "nextOfKin": {
+          "name": "Serena Crane",
+          "email": "lywab@mailinator.com",
+          "phone": "+1 (656) 187-5313",
+          "address": {
+            "street": "Dolores dolor est n",
+            "city": "Do dignissimos excep",
+            "state": "Aut aliqua Vero qui",
+            "zipCode": "24493"
+          }
+        }
+      },
+      "services": {
+        "lineItems": [
+          {
+            "id": "1",
+            "description": "sdfg",
+            "quantity": 1,
+            "unitPrice": 0,
+            "total": 0
+          }
+        ]
+      },
+      "payments": {
+        "schedule": [
+          {
+            "id": "1",
+            "dueDate": "2025-12-31",
+            "amount": 0,
+            "status": "pending"
+          }
+        ]
+      },
+      "meta": {
+        "status": "draft",
+        "createdAt": "2025-12-31T05:25:02.849Z",
+        "updatedAt": "2025-12-31T05:25:02.849Z"
+      }
+    }
+  ]
+}
